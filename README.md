@@ -6,128 +6,72 @@
 [![Plotly](https://img.shields.io/badge/Plotly-Interactive%20Data%20Viz-3F4F75.svg)](https://plotly.com/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-An end-to-end machine learning project implementing **Multiple Linear Regression** to accurately predict employee compensation based on individual qualifications, professional experience, performance ratings, and organizational factors.
+---
+
+### The Problem It Solves
+Manual salary benchmarking is frequently subjective, leading to pay inequities, hiring budget miscalculations, and employee turnover. HR teams lack objective tools to price offers fairly across diverse candidate profiles. This project solves this by delivering an empirical, data-driven regression model to forecast fair compensation packages accurately.
+
+### How It Solves It
+By training an Ordinary Least Squares (OLS) Multiple Linear Regression model on sanitized corporate employee records, encoding educational and categorical variables, and modeling key predictors (years of experience, performance ratings, certifications, and education) to deliver salary predictions with **91.87% explained variance ($R^2 = 0.9187$)**.
 
 ---
 
-## Table of Contents
+### Quick Summary: What It Has Done & What It Does
+*(Fast overview for users who want the essential takeaways without reading the full report)*
 
-- [Overview](#overview)
-- [Key Highlights](#key-highlights)
-- [Workflow Architecture](#workflow-architecture)
-- [Dataset & Feature Engineering](#dataset--feature-engineering)
-- [Model Implementation](#model-implementation)
-- [Evaluation & Performance](#evaluation--performance)
-- [Repository Structure](#repository-structure)
-- [Getting Started](#getting-started)
-- [Author](#author)
-
----
-
-## Overview
-
-Accurate salary prediction models enable human resources and corporate management to formulate equitable compensation packages, reduce pay disparities, and forecast hiring budgets. This project explores real-world employee demographic and professional records, applies rigorous data preprocessing, evaluates multicollinearity and feature correlation, and trains an optimal **Ordinary Least Squares (OLS) Linear Regression** model.
+- **What It Has Done**:
+  - Processed and cleansed 10,000 employee records, handling missing values down to 5,431 high-integrity rows.
+  - Applied One-Hot Encoding across education levels, cities, and departments.
+  - Isolated primary wage drivers via correlation heatmaps (finding `Experience` as the strongest predictor at $r = 0.87$).
+  - Evaluated performance on unseen test data, achieving an **$R^2$ score of 0.9187** and an RMSE of 19,671.93.
+- **What It Does**:
+  - Takes candidate parameters (experience, performance score, education level, certifications, city) and calculates expected salary instantly.
+  - Prevents pay disparity and assists recruitment managers in establishing competitive, equitable compensation offers.
 
 ---
 
-## Key Highlights
-
-- **Data Cleansing**: Handled controlled null values across 10,000 employee records, yielding a clean dataset of 5,431 records.
-- **Categorical Encoding**: Implemented One-Hot Encoding for categorical attributes (`Education_Level`, `City`, `Department`).
-- **Feature Selection**: Computed correlation matrices and generated Plotly heatmaps to isolate high-impact predictors (`Experience`, `Age`, `Performance_Score`, `Certifications`, `encoded_Education_Level`).
-- **High Model Accuracy**: Achieved an **$R^2$ Score of 0.9187 (91.87% explained variance)** and an **RMSE of 19,671.93**.
-- **Interactive Visualizations**: Interactive Plotly charts visualizing actual vs. predicted salary distributions.
-
----
-
-## Workflow Architecture
-
-```mermaid
-flowchart TD
-    A["Raw Dataset<br/>(10,000 records)"] --> B["Data Cleaning &<br/>Null Handling"]
-    B --> C["Feature Encoding<br/>(One-Hot & Label)"]
-    C --> D["Correlation Analysis &<br/>Feature Selection"]
-    D --> E["80/20 Train-Test Split"]
-    E --> F["Multiple Linear<br/>Regression Training"]
-    F --> G["Model Evaluation<br/>(R², MSE, RMSE)"]
-    G --> H["Plotly Prediction<br/>Visualizations"]
-```
-
----
-
-## Dataset & Feature Engineering
-
-### Feature Overview
-
-| Feature | Type | Description |
-| :--- | :--- | :--- |
-| `Age` | Numerical | Employee age in years |
-| `Experience` | Numerical | Total years of professional experience (Strongest predictor: $r = 0.87$) |
-| `Performance_Score` | Numerical | Employee annual performance rating |
-| `Certifications` | Numerical | Total number of relevant technical certifications held |
-| `Education_Level` | Categorical | Encoded educational attainment (Bachelor, Master, PhD, High School) |
-| `City` | Categorical | Geographic location (Islamabad, Karachi, Lahore, Peshawar) |
-| `Department` | Categorical | Functional business division (IT, Finance, HR, Sales) |
-| **`Salary`** | **Target** | **Annual employee salary (USD / PKR)** |
-
-### Correlation Insights
-- **Years of Experience** exhibited the strongest positive linear correlation with salary ($r \approx 0.87$).
-- **Age** also demonstrated strong positive alignment with compensation tiers ($r \approx 0.37$).
-- **Performance Score** showed consistent positive predictive weight ($r \approx 0.17$).
-
----
-
-## Model Implementation
-
-- **Algorithm**: Multiple Linear Regression (`sklearn.linear_model.LinearRegression`)
-- **Data Splitting**: 80% Training Set, 20% Testing Set (`random_state=42`)
-- **Optimization Criterion**: Ordinary Least Squares (OLS) minimizing residual sum of squares:
-  
-$$\min_{w} ||Xw - y||_2^2$$
-
----
-
-## Evaluation & Performance
-
-The model demonstrated strong predictive generalization on unseen test data:
+## Performance & Evaluation
 
 | Metric | Score / Value | Interpretation |
 | :--- | :--- | :--- |
-| **$R^2$ Score** | **0.9187 (91.87%)** | Over 91.8% of salary variance is captured by the model |
-| **Mean Squared Error (MSE)** | `386,984,846.33` | Average squared prediction error |
-| **Root Mean Squared Error (RMSE)** | `19,671.93` | Average prediction deviation in target units |
+| **$R^2$ Score** | **0.9187 (91.87%)** | Over 91.8% of salary variance is explained by the feature set |
+| **Root Mean Squared Error (RMSE)** | **19,671.93** | Average prediction deviation in target salary units |
+| **Mean Squared Error (MSE)** | 386,984,846.33 | Baseline variance metric |
 
----
-
-## Repository Structure
-
-```plaintext
-linear-regression-employee-salary-prediction/
-├── linear_regression_employee_salary_prediction.pdf   # Complete analysis report & exported notebook
-└── README.md                                          # Project documentation
+```mermaid
+flowchart LR
+    Raw["Raw Employee Data<br/>(10,000 records)"] --> Pre["Data Cleaning &<br/>One-Hot Encoding"]
+    Pre --> Select["Correlation Analysis<br/>(Isolate Top Predictors)"]
+    Select --> Train["Multiple Linear<br/>Regression (OLS)"]
+    Train --> Eval["R² = 91.87%<br/>RMSE = 19,671.93"]
 ```
 
 ---
 
-## Getting Started
+## Dataset Features
 
-### Prerequisites
+| Feature | Type | Impact |
+| :--- | :--- | :--- |
+| `Experience` | Numerical | Strongest positive predictor ($r = 0.87$) |
+| `Performance_Score`| Numerical | Annual appraisal rating |
+| `Education_Level` | Categorical | Encoded: Bachelor, Master, PhD, High School |
+| `Certifications` | Numerical | Technical credentials held |
+| `Age`, `City`, `Department` | Demographics | Organizational and regional adjustment factors |
 
-- Python 3.8+
-- Scikit-Learn
-- Pandas
-- NumPy
-- Plotly
+---
 
-### Environment Setup
+## Quick Start
 
 ```bash
+# Clone the repository
+git clone https://github.com/Umair-Nawaz0/linear-regression-employee-salary-prediction.git
+cd linear-regression-employee-salary-prediction
+
+# Install dependencies
 pip install pandas numpy scikit-learn plotly
 ```
 
-### Viewing Project Documentation
-
-Inspect the complete experimental pipeline, code executions, and Plotly charts in [`linear_regression_employee_salary_prediction.pdf`](./linear_regression_employee_salary_prediction.pdf).
+Detailed notebook runs and charts are available in [`linear_regression_employee_salary_prediction.pdf`](linear_regression_employee_salary_prediction.pdf).
 
 ---
 
