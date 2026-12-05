@@ -1,7 +1,7 @@
 # Employee Salary Prediction Using Multiple Linear Regression
 
 [![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
-[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.0%2B-orange.svg)](https://scikit-learn.org/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.2%2B-orange.svg)](https://scikit-learn.org/)
 [![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-150458.svg)](https://pandas.pydata.org/)
 [![Plotly](https://img.shields.io/badge/Plotly-Interactive%20Data%20Viz-3F4F75.svg)](https://plotly.com/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -62,16 +62,20 @@ flowchart LR
 
 ## Quick Start
 
+This repository holds the write-up of the analysis: the executed notebook is exported to [`linear_regression_employee_salary_prediction.pdf`](linear_regression_employee_salary_prediction.pdf), with every code cell and its output. The notebook file and the dataset are not included.
+
 ```bash
 # Clone the repository
 git clone https://github.com/Umair-Nawaz0/linear-regression-employee-salary-prediction.git
 cd linear-regression-employee-salary-prediction
 
-# Install dependencies
-pip install pandas numpy scikit-learn plotly
+# Create a virtual environment and install the dependencies (pandas, NumPy, scikit-learn and Plotly)
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
-Detailed notebook runs and charts are available in [`linear_regression_employee_salary_prediction.pdf`](linear_regression_employee_salary_prediction.pdf).
+To reproduce the results, copy the code cells from the PDF into a notebook and point the `pd.read_csv(...)` call (a local `Downloads` path in the original) at your copy of `expanded_employee_dataset_controlled_nulls.csv`. It has 10,000 rows with the columns `Age`, `Experience`, `Education_Level`, `City`, `Hours_per_week`, `Department`, `Performance_Score`, `Certifications` and `Salary`.
 
 ---
 
