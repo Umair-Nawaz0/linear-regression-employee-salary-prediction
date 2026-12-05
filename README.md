@@ -62,6 +62,16 @@ flowchart LR
 
 ---
 
+## Known Limitations
+
+The results above are reported exactly as the notebook produced them. Some steps of the analysis can make them an unreliable estimate of performance on new data; these are the changes to make when the notebook is next re-run:
+
+- **Education level is label-encoded alphabetically.** `LabelEncoder` assigns codes in alphabetical order (Bachelor = 0, High School = 1, Master = 2, PhD = 3), so the linear model treats High School as one step above Bachelor. Use `OrdinalEncoder(categories=[["High School", "Bachelor", "Master", "PhD"]])` or One-Hot Encoding instead.
+- **Almost half the rows are dropped.** `df.dropna()` removes every row with any missing value, reducing 10,000 records to 5,431, even when only an unused column (such as `Hours_per_week`) is missing. Selecting the model columns first, or imputing values fitted on the training split, would keep more data.
+- **Feature selection on all rows.** Features are chosen by their correlation with `Salary` computed on all rows, including the test set. Select features using the training split only (or with cross-validation).
+
+---
+
 ## Quick Start
 
 This repository holds the write-up of the analysis: the executed notebook is exported to [`linear_regression_employee_salary_prediction.pdf`](linear_regression_employee_salary_prediction.pdf), with every code cell and its output. The notebook file and the dataset are not included.
