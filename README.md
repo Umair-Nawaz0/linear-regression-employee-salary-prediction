@@ -21,11 +21,11 @@ By training an Ordinary Least Squares (OLS) Multiple Linear Regression model on 
 
 - **What It Has Done**:
   - Processed and cleansed 10,000 employee records, handling missing values down to 5,431 high-integrity rows.
-  - Applied One-Hot Encoding across education levels, cities, and departments.
-  - Isolated primary wage drivers via correlation heatmaps (finding `Experience` as the strongest predictor at $r = 0.87$).
+  - Label-encoded `Education_Level` and One-Hot Encoded `City` and `Department`.
+  - Isolated primary wage drivers via correlation heatmaps (finding `Experience` as the strongest predictor at $r = 0.87$) and trained on 8 selected features: `Age`, `Experience`, `Performance_Score`, `Certifications`, encoded `Education_Level`, `City_Karachi`, `City_Peshawar` and `Department_IT`.
   - Evaluated performance on unseen test data, achieving an **$R^2$ score of 0.9187** and an RMSE of 19,671.93.
 - **What It Does**:
-  - Takes candidate parameters (experience, performance score, education level, certifications, city) and calculates expected salary instantly.
+  - Takes candidate parameters (age, experience, performance score, education level, certifications, city, department) and calculates expected salary instantly.
   - Prevents pay disparity and assists recruitment managers in establishing competitive, equitable compensation offers.
 
 ---
@@ -40,7 +40,7 @@ By training an Ordinary Least Squares (OLS) Multiple Linear Regression model on 
 
 ```mermaid
 flowchart LR
-    Raw["Raw Employee Data<br/>(10,000 records)"] --> Pre["Data Cleaning &<br/>One-Hot Encoding"]
+    Raw["Raw Employee Data<br/>(10,000 records)"] --> Pre["Data Cleaning &<br/>Categorical Encoding"]
     Pre --> Select["Correlation Analysis<br/>(Isolate Top Predictors)"]
     Select --> Train["Multiple Linear<br/>Regression (OLS)"]
     Train --> Eval["R² = 91.87%<br/>RMSE = 19,671.93"]
@@ -54,9 +54,11 @@ flowchart LR
 | :--- | :--- | :--- |
 | `Experience` | Numerical | Strongest positive predictor ($r = 0.87$) |
 | `Performance_Score`| Numerical | Annual appraisal rating |
-| `Education_Level` | Categorical | Encoded: Bachelor, Master, PhD, High School |
+| `Education_Level` | Categorical | Label-encoded (`LabelEncoder`, alphabetical codes): Bachelor, High School, Master, PhD |
 | `Certifications` | Numerical | Technical credentials held |
-| `Age`, `City`, `Department` | Demographics | Organizational and regional adjustment factors |
+| `Age` | Numerical | Second-strongest correlation with salary ($r = 0.37$) |
+| `City`, `Department` | Categorical | One-Hot Encoded; only `City_Karachi`, `City_Peshawar` and `Department_IT` are kept as model inputs |
+| `Hours_per_week` | Numerical | Not used ($r \approx 0$ with salary) |
 
 ---
 
