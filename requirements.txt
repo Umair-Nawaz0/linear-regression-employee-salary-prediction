@@ -1,4 +1,6 @@
-pandas
-numpy
-scikit-learn>=1.2
-plotly
+# Libraries imported by the analysis
+pandas>=1.5
+numpy>=1.23
+scikit-learn>=1.2  # OneHotEncoder(sparse_output=...) era API
+plotly>=5.0
+jupyter  # to run the notebook

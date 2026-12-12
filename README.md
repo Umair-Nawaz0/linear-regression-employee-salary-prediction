@@ -1,97 +1,128 @@
-# Employee Salary Prediction Using Multiple Linear Regression
+# Linear Regression — Employee Salary Prediction
 
-[![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
-[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.2%2B-orange.svg)](https://scikit-learn.org/)
-[![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-150458.svg)](https://pandas.pydata.org/)
-[![Plotly](https://img.shields.io/badge/Plotly-Interactive%20Data%20Viz-3F4F75.svg)](https://plotly.com/)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+Multiple linear regression predicting employee `Salary` from experience, age,
+education, performance, certifications, city and department. This is a
+notebook/script analysis for learning purposes — **there is no deployed app or
+instant salary calculator**, and it should not be used to set real pay.
 
----
+> **History note:** the first version of the notebook/script in this repo was an
+> exact transcription of the original PDF report. That transcription is preserved
+> in git history. The current code fixes the leakage/methodology issues below;
+> the PDF remains in the repo as the original report.
 
-### The Problem It Solves
-Manual salary benchmarking is frequently subjective, leading to pay inequities, hiring budget miscalculations, and employee turnover. HR teams lack objective tools to price offers fairly across diverse candidate profiles. This project solves this by delivering an empirical, data-driven regression model to forecast fair compensation packages accurately.
+## Overview
 
-### How It Solves It
-By training an Ordinary Least Squares (OLS) Multiple Linear Regression model on sanitized corporate employee records, encoding educational and categorical variables, and modeling key predictors (years of experience, performance ratings, certifications, and education) to deliver salary predictions with **91.87% explained variance ($R^2 = 0.9187$)**.
+The model is a scikit-learn `Pipeline`: missing values are imputed, categorical
+features are encoded (education ordinally, city/department one-hot), features are
+selected with `SelectKBest`, and an ordinary-least-squares `LinearRegression` is
+fitted. The train/test split happens before anything is fitted, and the number
+of selected features is chosen by cross-validation on the training set only.
 
----
+## Dataset — original file unavailable
 
-### Quick Summary: What It Has Done & What It Does
-*(Fast overview for users who want the essential takeaways without reading the full report)*
+The original analysis used a local file,
+`expanded_employee_dataset_controlled_nulls.csv` (10,000 rows), which is **no
+longer available**: it was not found on Kaggle, in the author's Kaggle account,
+or in local files, and no public source could be identified. It appears to have
+been a custom/synthetic course dataset with deliberately injected null values
+(it included Pakistani cities such as Karachi and Peshawar). No substitute data
+is committed, because a different file would not reproduce the original results.
+See [`data/README.md`](data/README.md).
 
-- **What It Has Done**:
-  - Processed and cleansed 10,000 employee records, handling missing values down to 5,431 high-integrity rows.
-  - Label-encoded `Education_Level` and One-Hot Encoded `City` and `Department`.
-  - Isolated primary wage drivers via correlation heatmaps (finding `Experience` as the strongest predictor at $r = 0.87$) and trained on 8 selected features: `Age`, `Experience`, `Performance_Score`, `Certifications`, encoded `Education_Level`, `City_Karachi`, `City_Peshawar` and `Department_IT`.
-  - Evaluated performance on unseen test data, achieving an **$R^2$ score of 0.9187** and an RMSE of 19,671.93.
-- **What It Does**:
-  - Takes candidate parameters (age, experience, performance score, education level, certifications, city, department) and calculates expected salary instantly.
-  - Prevents pay disparity and assists recruitment managers in establishing competitive, equitable compensation offers.
+Known schema — to rerun the analysis, place a CSV with these columns at
+`data/expanded_employee_dataset_controlled_nulls.csv`:
 
----
-
-## Performance & Evaluation
-
-| Metric | Score / Value | Interpretation |
+| Column | Type | Notes |
 | :--- | :--- | :--- |
-| **$R^2$ Score** | **0.9187 (91.87%)** | Over 91.8% of salary variance is explained by the feature set |
-| **Root Mean Squared Error (RMSE)** | **19,671.93** | Average prediction deviation in target salary units |
-| **Mean Squared Error (MSE)** | 386,984,846.33 | Baseline variance metric |
+| `Age` | numeric | |
+| `Experience` | numeric | years; strongest correlate of salary in the original run (r ≈ 0.87) |
+| `Education_Level` | ordinal | `High School` < `Bachelor` < `Master` < `PhD` |
+| `City` | nominal | one-hot encoded (e.g. Karachi, Peshawar) |
+| `Hours_per_week` | numeric | kept as a candidate feature; selection decides |
+| `Department` | nominal | one-hot encoded (e.g. IT) |
+| `Performance_Score` | numeric | appraisal rating |
+| `Certifications` | numeric | count of certifications |
+| `Salary` | numeric | target |
 
-```mermaid
-flowchart LR
-    Raw["Raw Employee Data<br/>(10,000 records)"] --> Pre["Data Cleaning &<br/>Categorical Encoding"]
-    Pre --> Select["Correlation Analysis<br/>(Isolate Top Predictors)"]
-    Select --> Train["Multiple Linear<br/>Regression (OLS)"]
-    Train --> Eval["R² = 91.87%<br/>RMSE = 19,671.93"]
-```
+About 46% of the original rows contained at least one null by design.
 
----
-
-## Dataset Features
-
-| Feature | Type | Impact |
-| :--- | :--- | :--- |
-| `Experience` | Numerical | Strongest positive predictor ($r = 0.87$) |
-| `Performance_Score`| Numerical | Annual appraisal rating |
-| `Education_Level` | Categorical | Label-encoded (`LabelEncoder`, alphabetical codes): Bachelor, High School, Master, PhD |
-| `Certifications` | Numerical | Technical credentials held |
-| `Age` | Numerical | Second-strongest correlation with salary ($r = 0.37$) |
-| `City`, `Department` | Categorical | One-Hot Encoded; only `City_Karachi`, `City_Peshawar` and `Department_IT` are kept as model inputs |
-| `Hours_per_week` | Numerical | Not used ($r \approx 0$ with salary) |
-
----
-
-## Known Limitations
-
-The results above are reported exactly as the notebook produced them. Some steps of the analysis can make them an unreliable estimate of performance on new data; these are the changes to make when the notebook is next re-run:
-
-- **Education level is label-encoded alphabetically.** `LabelEncoder` assigns codes in alphabetical order (Bachelor = 0, High School = 1, Master = 2, PhD = 3), so the linear model treats High School as one step above Bachelor. Use `OrdinalEncoder(categories=[["High School", "Bachelor", "Master", "PhD"]])` or One-Hot Encoding instead.
-- **Almost half the rows are dropped.** `df.dropna()` removes every row with any missing value, reducing 10,000 records to 5,431, even when only an unused column (such as `Hours_per_week`) is missing. Selecting the model columns first, or imputing values fitted on the training split, would keep more data.
-- **Feature selection on all rows.** Features are chosen by their correlation with `Salary` computed on all rows, including the test set. Select features using the training split only (or with cross-validation).
-
----
-
-## Quick Start
-
-This repository holds the write-up of the analysis: the executed notebook is exported to [`linear_regression_employee_salary_prediction.pdf`](linear_regression_employee_salary_prediction.pdf), with every code cell and its output. The notebook file and the dataset are not included.
+## How to run
 
 ```bash
-# Clone the repository
 git clone https://github.com/Umair-Nawaz0/linear-regression-employee-salary-prediction.git
 cd linear-regression-employee-salary-prediction
-
-# Create a virtual environment and install the dependencies (pandas, NumPy, scikit-learn and Plotly)
-python3 -m venv .venv
-source .venv/bin/activate
 pip install -r requirements.txt
+# place the CSV at data/expanded_employee_dataset_controlled_nulls.csv (see above)
+jupyter notebook linear-regression-employee-salary-prediction.ipynb
+# or run the script version:
+python linear-regression-employee-salary-prediction.py
 ```
 
-To reproduce the results, copy the code cells from the PDF into a notebook and point the `pd.read_csv(...)` call (a local `Downloads` path in the original) at your copy of `expanded_employee_dataset_controlled_nulls.csv`. It has 10,000 rows with the columns `Age`, `Experience`, `Education_Level`, `City`, `Hours_per_week`, `Department`, `Performance_Score`, `Certifications` and `Salary`.
+Without the original CSV the code cannot be executed end-to-end; it is
+syntax-checked only.
 
----
+## Methodology (and what was fixed)
+
+1. **Split first.** Train/test split (80/20, `random_state=42`) happens before
+   imputation, encoding or feature selection, so nothing is fitted on test rows.
+2. **Imputation instead of dropping ~46% of rows.** The original `df.dropna()`
+   reduced 10,000 rows to 5,431, discarding rows even when only an unused column
+   was missing. Now numeric features are median-imputed and categorical features
+   most-frequent-imputed **inside the pipeline** (fitted on training folds only).
+   Only rows missing the target `Salary` are dropped.
+3. **Correct ordinal encoding of `Education_Level`.** The original `LabelEncoder`
+   assigned alphabetical codes (Bachelor=0, High School=1, Master=2, PhD=3), so
+   the model treated High School as one step *above* Bachelor. Now
+   `OrdinalEncoder(categories=[["High School", "Bachelor", "Master", "PhD"]])`
+   encodes the true order; unseen levels encode as -1.
+4. **Feature selection inside the pipeline/CV only.** The original hand-picked 8
+   features from correlations with `Salary` computed over all rows, test set
+   included (leakage). Now `SelectKBest(f_regression)` sits inside the pipeline
+   and `k` ∈ {5, 8, 10, all} is chosen by 5-fold cross-validation on the
+   training set. The correlation chart is training-only and descriptive.
+5. **No inflated product claims.** Earlier README text implied an instant
+   salary-calculator tool; this repo is an analysis notebook only.
+
+## Results — honest status
+
+**Original run (from the PDF, before the fixes): R² = 0.9187, RMSE ≈ 19,671.93,
+MSE ≈ 386,984,846.** These numbers are **unverified and not reproducible**: the
+dataset is lost, and the pipeline that produced them used alphabetical education
+encoding, dropped ~46% of rows, and selected features using the test set, all of
+which bias the estimate. They are recorded here only as the historical claim —
+do not quote them as this model's validated performance.
+
+**After the fixes: no new metrics yet.** With the data unavailable, the fixed
+code has been syntax-checked but not executed, so no replacement R²/RMSE is
+claimed. If the original CSV (or a documented replacement with the same schema)
+is recovered, rerun the notebook and report the cross-validated R², the chosen
+`k`/selected features, and the held-out test R²/RMSE here.
+
+## Limitations
+
+- **Not reproducible as-is** until the original dataset is recovered or a
+  replacement is generated and documented; any replacement changes the results.
+- The dataset appears synthetic/custom, so even a rerun would say little about
+  real labour-market salaries.
+- Linear regression assumes additive linear effects and equal spacing between
+  education levels (ordinal encoding); interactions and non-linear effects are
+  not modelled, and no regularisation or residual diagnostics are included.
+- Imputation (median/mode) is simple and can distort relationships if missingness
+  is systematic rather than random — plausible in a "controlled nulls" dataset.
+- Salary prediction from demographics/location raises fairness concerns if ever
+  applied to real people; this project is an educational exercise only.
+
+## Files
+
+- `linear-regression-employee-salary-prediction.ipynb` / `.py` — the fixed analysis
+  (kept in sync; the `.py` is the same cells as a script).
+- `linear_regression_employee_salary_prediction.pdf` — original report (pre-fix).
+- `data/README.md` — dataset status and schema. Raw data is git-ignored, never committed.
+
+## License
+
+MIT — see [LICENSE](LICENSE). © 2026 Sardar Umair Nawaz Khan.
 
 ## Author
 
-**Umair Nawaz**  
-- GitHub: [@Umair-Nawaz0](https://github.com/Umair-Nawaz0)
+**Sardar Umair Nawaz Khan** — GitHub: [@Umair-Nawaz0](https://github.com/Umair-Nawaz0)
